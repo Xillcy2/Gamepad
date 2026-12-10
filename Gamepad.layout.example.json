@@ -1,0 +1,138 @@
+// Gamepad's control scheme as a layout file. Copy this file to Gamepad.layout.json (same folder) and change what you like:
+// only the entries you change matter; the rest stays as here. "Y.hold" is Y held for the hold time ("build.cancel" needs a long hold, 1 s).
+// Layers: world, world.camera (LB held), world.stances (LT held: the stances), world.context (the pointer on something with options: Y gives
+// its extra option), world.hud (the pointer over the HUD: the D-pad jumps between its buttons), window (a window under the pointer, menus,
+// the title), window.tabs (the pointer over the map window: LB/RB flip its tabs), window.map (the pointer over the map itself), window.build
+// (the build window under the pointer in build mode), window.saves (a save or load window), window.settings (the settings open), build,
+// build.camera, typing (the on-screen keyboard). A layer over another only needs the controls it changes.
+// Controls take Xbox or PlayStation names (A or Cross, LB or L1, View or Create ...). Actions: see README.txt.
+// Reload in game with F10 > Gamepad: reload Gamepad.layout.json. Problems are written to the game's log. In a file from an older version, an
+// action this version no longer has (version 1's wheels, "build.apply": now "build.confirm") is skipped and named in the log; the rest applies.
+{
+  "version": 2,
+  "world": {
+    "A": "click",
+    "B": "close",
+    "X": "pause",
+    "X.hold": "speed.next",
+    "Y": "inventory",
+    "Y.hold": "stats",
+    "LB": "camera.layer",
+    "RB": "shift",
+    "LT": "layer.stances",
+    "RT": "command",
+    "DUp": "squad.all",
+    "DUp.hold": "squad.next",
+    "DDown": "stop",
+    "DLeft": "char.prev",
+    "DRight": "char.next",
+    "LS": "highlight",
+    "RS": "char.follow",
+    "View": "map",
+    "View.hold": "build",
+    "Menu": "menu",
+    "Touchpad": "map",
+    "Touchpad.hold": "build"
+  },
+  "world.camera": {
+    "DUp": "camera.tiltup",
+    "DDown": "camera.tiltdown",
+    "DLeft": "floor.down",
+    "DRight": "floor.up"
+  },
+  "world.stances": {
+    "A": "order.block",
+    "B": "order.passive",
+    "X": "order.hold",
+    "Y": "order.ranged",
+    "DUp": "order.sneak",
+    "DDown": "order.jobs",
+    "DLeft": "order.medic",
+    "DRight": "order.rescue"
+  },
+  "world.context": {
+    "Y": "context",
+    "Y.hold": "stats"
+  },
+  "world.hud": {
+    "DUp": "snap.up",
+    "DDown": "snap.down",
+    "DLeft": "snap.left",
+    "DRight": "snap.right"
+  },
+  "window": {
+    "A": "click",
+    "B": "close",
+    "X": "pause",
+    "X.hold": "speed.next",
+    "Y": "inventory",
+    "RB": "shift",
+    "RT": "command",
+    "DUp": "snap.up",
+    "DDown": "snap.down",
+    "DLeft": "snap.left",
+    "DRight": "snap.right",
+    "LS": "keyboard",
+    "Menu": "menu"
+  },
+  "window.tabs": {
+    "LB": "tab.prev",
+    "RB": "tab.next",
+    "RB.hold": "shift"
+  },
+  "window.map": {
+    "LT": "layer.mapzoom"
+  },
+  "window.build": {
+    "B": "build.undo",
+    "B.hold": "build.cancel",
+    "X": "build.confirm",
+    "Y": "build.jump"
+  },
+  "window.saves": {
+    "Y": "save.delete"
+  },
+  "window.settings": {
+    "LB": "page.up",
+    "RB": "page.down"
+  },
+  "build": {
+    "A": "click",
+    "B": "build.undo",
+    "B.hold": "build.cancel",
+    "X": "build.confirm",
+    "Y": "build.jump",
+    "LB": "camera.layer",
+    "RB": "shift",
+    "RT": "command",
+    "DUp": "build.raise",
+    "DDown": "build.lower",
+    "DLeft": "build.rotleft",
+    "DRight": "build.rotright",
+    "View": "map",
+    "View.hold": "build.exit",
+    "Menu": "menu"
+  },
+  "build.camera": {
+    "DUp": "camera.tiltup",
+    "DDown": "camera.tiltdown",
+    "DLeft": "build.tiltdown",
+    "DRight": "build.tiltup"
+  },
+  "typing": {
+    "A": "osk.press",
+    "B": "osk.back",
+    "X": "osk.space",
+    "Y": "osk.shift",
+    "LB": "osk.caretleft",
+    "RB": "osk.caretright",
+    "LT": "osk.symbols",
+    "RT": "osk.enter",
+    "DUp": "osk.up",
+    "DDown": "osk.down",
+    "DLeft": "osk.left",
+    "DRight": "osk.right",
+    "View": "osk.done",
+    "Menu": "osk.enter"
+  }
+}

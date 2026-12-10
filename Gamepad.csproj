@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Gamepad: Xbox and PlayStation pad support for Meitou (code-mod API 3). One build, Gamepad.dll, for the newest Meitou: net11.0 against
+    Meitou 0.23.1, built with the .NET 11 SDK (MeitouMods/_sdk/dotnet11/dotnet.exe). The game supplies its own DLLs (Private false).
+    SDL3-CS (MIT) and SDL3 (zlib) ship with the mod for the optional SDL3 reader.
+
+      dotnet build -c Release                       against the default game folder below
+      dotnet build -c Release -p:GameDir=<folder>   against another game (a folder holding MeitouClient.dll); or set MEITOU_GAME_DIR
+
+    The build also fills dist\Gamepad\ with exactly what goes into Kenshi\mods\Gamepad\: Gamepad.dll, SDL3-CS.dll, meitou.json, Gamepad.mod,
+    README.txt, Gamepad_Prompts.png, Gamepad.layout.example.json and natives\<system>\ (SDL3's library for each system).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Gamepad</AssemblyName>
+    <RootNamespace>Gamepad</RootNamespace>
+    <Version>2.2.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <GameDir Condition="'$(GameDir)' == '' and '$(MEITOU_GAME_DIR)' != ''">$(MEITOU_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">$(LOCALAPPDATA)\Meitou\versions\0.23.1</GameDir>
+    <!-- SDL3-CS.dll and SDL3's natives (runtimes/<system>/native) into the output, for dist\Gamepad\. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <!-- The test and check projects, tools and every bin/obj/dist are not part of the mod: a test's bin holds COPIES of game DLLs, and MSBuild would
+         otherwise offer them as references ahead of GameDir (a build after a game update then compiles against the old game). -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Gamepad.Tests/**;GamepadCheck/**;tools/**;**/bin/**;**/obj/**;**/dist/**</DefaultItemExcludes>
+    <AssemblySearchPath_UseCandidateAssemblyFiles>false</AssemblySearchPath_UseCandidateAssemblyFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Gamepad.Tests" />
+    <InternalsVisibleTo Include="GamepadCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ppy.SDL3-CS" Version="2026.1002.1" />
+  </ItemGroup>
+
+  <!-- The game supplies these at run time (Private false): never ship them. -->
+  <ItemGroup>
+    <Reference Include="MeitouClient" HintPath="$(GameDir)\MeitouClient.dll" Private="false" />
+    <Reference Include="Meitou.Simulation" HintPath="$(GameDir)\Meitou.Simulation.dll" Private="false" />
+    <Reference Include="Meitou.Data" HintPath="$(GameDir)\Meitou.Data.dll" Private="false" />
+    <Reference Include="Meitou.Core" HintPath="$(GameDir)\Meitou.Core.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)\0Harmony.dll" Private="false" />
+    <Reference Include="Silk.NET.Core" HintPath="$(GameDir)\Silk.NET.Core.dll" Private="false" />
+    <Reference Include="Silk.NET.Maths" HintPath="$(GameDir)\Silk.NET.Maths.dll" Private="false" />
+    <Reference Include="Silk.NET.GLFW" HintPath="$(GameDir)\Silk.NET.GLFW.dll" Private="false" />
+    <Reference Include="Silk.NET.Input.Common" HintPath="$(GameDir)\Silk.NET.Input.Common.dll" Private="false" />
+    <Reference Include="Silk.NET.Windowing.Common" HintPath="$(GameDir)\Silk.NET.Windowing.Common.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameDir)\MeitouClient.dll')"
+           Text="No Meitou game at '$(GameDir)'. Build with -p:GameDir=&lt;folder holding MeitouClient.dll&gt; or set MEITOU_GAME_DIR." />
+    <Message Importance="high" Text="$(MSBuildProjectName): building against $(GameDir)" />
+  </Target>
+
+  <!-- dist\Gamepad\ = the installed mod folder, made fresh by every Release build (so nothing stale stays in it; a Debug build, as the tests
+       make, leaves it alone). -->
+  <Target Name="MeitouDist" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <MeitouDistDir>$(MSBuildProjectDirectory)\dist\$(AssemblyName)\</MeitouDistDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <MeitouDistFile Include="$(TargetPath);$(OutDir)SDL3-CS.dll" />
+      <MeitouDistFile Include="$(MSBuildProjectDirectory)\meitou.json;$(MSBuildProjectDirectory)\$(AssemblyName).mod;$(MSBuildProjectDirectory)\README.txt" />
+      <MeitouDistFile Include="$(MSBuildProjectDirectory)\Gamepad_Prompts.png;$(MSBuildProjectDirectory)\Gamepad.layout.example.json" />
+      <!-- SDL3's library per system: the build output's runtimes\<system>\native\<file> -> natives\<system>\<file> in the mod folder. -->
+      <MeitouNative Include="$(OutDir)runtimes\win-x64\native\SDL3.dll" System="win-x64" />
+      <MeitouNative Include="$(OutDir)runtimes\win-arm64\native\SDL3.dll" System="win-arm64" />
+      <MeitouNative Include="$(OutDir)runtimes\linux-x64\native\libSDL3.so" System="linux-x64" />
+      <MeitouNative Include="$(OutDir)runtimes\linux-arm64\native\libSDL3.so" System="linux-arm64" />
+      <MeitouNative Include="$(OutDir)runtimes\osx-x64\native\libSDL3.dylib" System="osx-x64" />
+      <MeitouNative Include="$(OutDir)runtimes\osx-arm64\native\libSDL3.dylib" System="osx-arm64" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(MeitouDistFile.FullPath)')" Text="dist: %(MeitouDistFile.FullPath) is missing." />
+    <Error Condition="!Exists('%(MeitouNative.FullPath)')" Text="dist: SDL3's library %(MeitouNative.FullPath) is missing (CopyLocalLockFileAssemblies)." />
+    <RemoveDir Directories="$(MeitouDistDir)" />
+    <Copy SourceFiles="@(MeitouDistFile)" DestinationFolder="$(MeitouDistDir)" />
+    <Copy SourceFiles="@(MeitouNative)" DestinationFiles="@(MeitouNative->'$(MeitouDistDir)natives\%(System)\%(Filename)%(Extension)')" />
+    <Message Importance="high" Text="$(MSBuildProjectName): mod folder ready in $(MeitouDistDir)" />
+  </Target>
+</Project>
