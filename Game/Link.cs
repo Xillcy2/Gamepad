@@ -166,7 +166,10 @@ static class Link
             if (FrameControls?.GetParameters().FirstOrDefault()?.ParameterType != typeof(List<UiControl>)) FrameControls = null;
             if (FrameControls is null) missing.Add("PlayerInterface.AddFrameControls (the overlay above windows)");
             var fields = AccessTools.GetDeclaredFields(pi);
-            Session = Need("PlayerInterface.Session", Getter<WorldSession?>(fields.FirstOrDefault(f => f.FieldType == typeof(WorldSession))));
+            // Meitou 0.28: the interface's session is the internal property Session of type ClientSession; a local game's is a WorldSession
+            // (a multiplayer client's replica is not driven: Session reads null there, as before a world is loaded).
+            var clientSession = AccessTools.Property(pi, "Session") is { } sp && sp.PropertyType == typeof(ClientSession) ? Getter<ClientSession?>(sp) : null;
+            Session = Need("PlayerInterface.Session", clientSession is null ? null : new Func<object, WorldSession?>(ui => clientSession(ui) as WorldSession));
             Screens = Need("PlayerInterface.FaithfulScreens", Getter<MyGuiScreenHost?>(fields.FirstOrDefault(f => f.FieldType == typeof(MyGuiScreenHost))));
             SettingsOpen = Need("PlayerInterface.SettingsOpen", Read<bool>(pi, "SettingsOpen"));
             UiEditing = Need("PlayerInterface.UiEditing", Getter<bool>(AccessTools.Property(pi, "UiEditing")));
