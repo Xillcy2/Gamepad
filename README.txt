@@ -6,7 +6,7 @@ do, so every screen works: the world, the inventory, trade, the map, menus, the 
 moves with the other stick at the speed you push it, a strip at the top shows what each button does on the
 screen you are on, and a second line under it tells you what you can do with the thing you point at.
 
-Needs the newest Meitou: built and tested on Meitou 0.28.2, and it needs 0.28.2 or newer (a Meitou code mod: Kenshi.exe cannot
+Needs the newest Meitou: built and tested on Meitou 0.48.0, and it needs 0.48.0 or newer (a Meitou code mod: Kenshi.exe cannot
 load it).
 
 Install
@@ -111,6 +111,7 @@ Good to know
 ------------
 - If Steam Input, reWASD or JoyToKey also turns the pad into a mouse, every press counts twice: turn that off
   for Meitou (the mod says so when it notices).
+- Version 2.2.2: made for Meitou 0.48.0. The D-pad's floor up and floor down use the game's own floor arrows again.
 - Version 2.2.1: made for Meitou 0.28.2, which changed how the game holds the player's game session (for multiplayer):
   the pad could not drive the game there. Needs it or newer.
 - Version 2.2.0: made for Meitou 0.23.1 and needs it or newer. The button pictures in the prompts show again: 0.23 shortened the game

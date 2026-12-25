@@ -1,8 +1,8 @@
 {
   "id": "Gamepad",
-  "version": "2.2.1",
-  "apiVersion": 9,
-  "gameVersion": ">=0.28.2",
+  "version": "2.2.2",
+  "apiVersion": 11,
+  "gameVersion": ">=0.48.0",
   "assemblies": ["Gamepad.dll"],
   "entry": "Gamepad.GamepadMod"
 }

@@ -58,7 +58,7 @@ static class Link
 
     // 2.1, windows: the floor shown (the floor keys' own call), the focused button of a window (the Tab key's focus, which Space presses), the
     // map's view (the right stick pans it), the settings panel (not in the interface's frame: its own rows are the D-pad's targets).
-    internal static Func<object, (Func<int> Get, Action<int> Step)?>? Floor;
+    internal static Func<object, (Func<int> Get, Action<int> Step, Func<(int Min, int Max)> Bounds)?>? Floor;
     internal static Func<object, object?>? KeyButton;
     internal static Func<object, UiMapView?>? MapView;
     internal static Func<object, UiRect>? MapViewport;
@@ -196,7 +196,7 @@ static class Link
             SlowModifier = Getter<bool>(AccessTools.Property(pi, "SlowModifier"));
             SetSlowModifier = Setter<bool>(AccessTools.Property(pi, "SlowModifier"));
             AltHeld = Read<bool>(pi, "AltHeld");
-            Floor = Read<(Func<int> Get, Action<int> Step)?>(pi, "Floor");
+            Floor = Read<(Func<int> Get, Action<int> Step, Func<(int Min, int Max)> Bounds)?>(pi, "Floor");
             MapView = Read<UiMapView?>(pi, "WorldMap._mapView");
             MapViewport = Read<UiRect>(pi, "WorldMap._mapViewport");
             OverMap = Bind<Func<object, Vector2, bool>>(pi, "WorldMap.OverMap");
